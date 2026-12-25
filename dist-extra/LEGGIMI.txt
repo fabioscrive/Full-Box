@@ -1,4 +1,4 @@
-FULL-BOX! 0.1.0 di Fabio Bisesti - client non ufficiale per Xbox Cloud Gaming
+FULL-BOX! 0.1.1 di Fabio Bisesti - client non ufficiale per Xbox Cloud Gaming
 
 INSTALLAZIONE (in modalità Desktop)
 1. Estrai questo archivio.
