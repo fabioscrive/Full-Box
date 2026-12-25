@@ -1,0 +1,46 @@
+FULL-BOX! 0.1.0 di Fabio Bisesti - client non ufficiale per Xbox Cloud Gaming
+
+INSTALLAZIONE (in modalità Desktop)
+1. Estrai questo archivio.
+2. Apri Konsole nella cartella estratta e scrivi:  bash installa.sh
+3. Se non compare in Steam: Giochi > Aggiungi un gioco non di Steam > Sfoglia,
+   e scegli il file Applications/Full-Box/full-box nella tua cartella Home.
+4. In Steam, nelle impostazioni controller di Full-Box!, scegli il modello
+   "Gamepad" (o "Gamepad con trackpad come mouse").
+5. Torna in Modalità Gioco e avvialo.
+
+COMANDI
+L3 + R3 tenuti mezzo secondo (o F10)   apre il menu di Full-Box!
+Visualizza + Menu tenuti mezzo secondo  passa da "Solo controller" a "Solo mouse"
+Con il cursore attivo: stick sinistro muove, A clicca, B torna indietro,
+stick destro scorre, Y apre la tastiera di Steam (oppure STEAM + X)
+
+SE QUALCOSA NON VA
+xCloud confonde pad e mouse   dal menu, Comandi: "Solo controller"
+Pad muto             premi un tasto; poi dal menu "Prova pad" e "Filtro pad doppi"
+A e B invertiti      "Scambia A/B e X/Y"
+Video a scatti       dal menu cambia "Video", poi chiudi e riapri l'app
+Non si avvia         da Konsole: ~/Applications/Full-Box/full-box
+                     e copia il messaggio di errore
+
+DISINSTALLARE
+Cancella la cartella ~/Applications/Full-Box, ~/.config/Full-Box (contiene
+anche l'accesso a Microsoft) e ~/.local/share/applications/full-box.desktop
+
+Progetto indipendente e gratuito, non affiliato a Microsoft. Serve un account che
+possa usare Xbox Cloud Gaming (di solito con Game Pass).
+
+GRAFICA
+Copertine, sfondo e logo per Steam sono nella cartella grafica-steam: in libreria,
+tasto destro sull'immagine del gioco > Gestisci > Imposta immagine personalizzata.
+
+BROWSER E PREFERITI
+Menu (L3 + R3) > Browser e preferiti. Senza rete: tasto Y nella schermata di errore.
+
+MENU XBOX IN PARTITA
+Il tasto Xbox lo tiene Steam: usa L3 + R3 > "Tasto Xbox (menu in partita)".
+
+USCIRE
+Emergenza: tieni premuti L3 + R3 per tre secondi.
+Tasto STEAM > Esci dal gioco. Se STEAM non risponde, tieni premuto STEAM per un
+secondo, oppure L3 + R3, e scegli "Esci da Full-Box!".

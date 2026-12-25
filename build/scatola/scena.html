@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const W=1400,H=1400,R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setSize(W,H); R.setClearColor(0,0); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=.97; document.body.append(R.domElement);
+const S=new T.Scene(), P=new T.PMREMGenerator(R); S.environment=P.fromScene(new RoomEnvironment(),.04).texture; S.environmentIntensity=.42;
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function carta(w,h,o={}){ const c=document.createElement('canvas'); c.width=w;c.height=h; const x=c.getContext('2d'); x.fillStyle=o.base||'#c4935a'; x.fillRect(0,0,w,h);
+  for(let i=0;i<w*h/90;i++){ const l=4+rnd()*22,a=(rnd()-.5)*.5; x.strokeStyle=rnd()<.5?`rgba(90,55,20,${rnd()*.13})`:`rgba(255,226,180,${rnd()*.13})`; x.lineWidth=.6+rnd(); x.beginPath(); const X=rnd()*w,Y=rnd()*h; x.moveTo(X,Y); x.lineTo(X+l*Math.cos(a),Y+l*Math.sin(a)); x.stroke(); }
+  for(let i=0;i<w;i+=13){ x.fillStyle=`rgba(80,48,18,${.035+rnd()*.03})`; x.fillRect(i,0,4,h); }
+  if(o.disegna) o.disegna(x,w,h); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.anisotropy=8; return t; }
+const mat=(o)=>new T.MeshStandardMaterial({map:carta(1024,768,o),roughness:.93,metalness:0,side:T.DoubleSide});
+const add=(g,m,p,r)=>{const e=new T.Mesh(g,m); e.position.set(...p); if(r)e.rotation.set(...r); e.castShadow=e.receiveShadow=true; return e;};
+const box=new T.Group(); S.add(box); const A=3.2,B=2.05,K=.07;
+const fronte=mat({disegna(x,w,h){ x.strokeStyle=x.fillStyle='rgba(70,40,16,.78)'; x.lineWidth=11; x.lineCap=x.lineJoin='round';
+  // frecce "alto" stampate
+  for(const X of [w*.80,w*.88]){ x.beginPath(); x.moveTo(X,h*.80); x.lineTo(X,h*.60); x.moveTo(X-28,h*.665); x.lineTo(X,h*.60); x.lineTo(X+28,h*.665); x.stroke(); } x.beginPath(); x.moveTo(w*.75,h*.86); x.lineTo(w*.93,h*.86); x.stroke();
+  x.font='800 150px Poppins, sans-serif'; x.fillText('FULL',w*.07,h*.70); x.fillText('BOX!',w*.07,h*.88);
+  x.fillStyle='rgba(222,190,140,.55)'; x.fillRect(w*.44,0,w*.12,h*.36); x.fillStyle='rgba(255,240,210,.16)'; x.fillRect(w*.44,0,w*.03,h*.36); }});
+const lato=mat({base:'#b98850',disegna(x,w,h){ x.fillStyle='rgba(222,190,140,.0)'; }}), dentro=mat({base:'#9c6f3d'}), lembo=mat({base:'#c99a62'});
+const bordo=new T.MeshStandardMaterial({color:'#8d6233',roughness:1});
+const pan=(w,h,m,p,r)=>add(new T.BoxGeometry(w,h,K),[bordo,bordo,bordo,bordo,m,dentro],p,r);
+box.add(pan(A,B,fronte,[0,B/2,A/2])); box.add(pan(A,B,lato,[A/2,B/2,0],[0,Math.PI/2,0])); box.add(pan(A,B,lato,[-A/2,B/2,0],[0,-Math.PI/2,0])); box.add(pan(A,B,lato,[0,B/2,-A/2],[0,Math.PI,0])); box.add(add(new T.BoxGeometry(A,K,A),dentro,[0,K/2,0]));
+function flap(px,pz,ry,ang,len=1.35){ const g=new T.Group(); g.position.set(px,B,pz); g.rotation.y=ry; const q=new T.Group(); q.rotation.x=ang; g.add(q); const s=new T.Shape(); const h=A/2-.02; s.moveTo(-h,0); s.lineTo(h,0); s.lineTo(h-.1,len); s.lineTo(-h+.1,len); s.closePath(); const G=new T.ExtrudeGeometry(s,{depth:K,bevelEnabled:false}); const u=G.attributes.uv,p=G.attributes.position; for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/A+.5,p.getY(i)/len); q.add(add(G,[lembo,bordo],[0,0,-K/2])); box.add(g); }
+flap(0,A/2,0,2.18,1.0); flap(0,-A/2,Math.PI,.62); flap(A/2,0,Math.PI/2,1.5,1.25); flap(-A/2,0,-Math.PI/2,1.32,1.25);
+// molla
+class Elica extends T.Curve{ getPoint(t){ const a=t*Math.PI*2*7.5, y=.15+t*3.05, r=.56-.10*t; const e=t*t; return new T.Vector3(Math.cos(a)*r+.22*e,y,Math.sin(a)*r); } }
+const metallo=new T.MeshStandardMaterial({color:'#dfe5ea',metalness:1,roughness:.24}); metallo.envMapIntensity=2.4; box.add(add(new T.TubeGeometry(new Elica(),700,.062,14),metallo,[0,0,0]));
+// controller originale
+const ctl=new T.Group(); const rosso=new T.MeshPhysicalMaterial({color:'#d8392c',roughness:.36,clearcoat:.55,clearcoatRoughness:.3}), nero=new T.MeshStandardMaterial({color:'#1b1e22',roughness:.6}), gomma=new T.MeshStandardMaterial({color:'#2a2e33',roughness:.85}), panna=new T.MeshStandardMaterial({color:'#f5ead6',roughness:.45});
+const s=new T.Shape(); s.moveTo(0,.80); s.lineTo(.62,.80); s.bezierCurveTo(1.05,.90,1.42,.78,1.58,.38); s.bezierCurveTo(1.80,-.18,1.98,-.86,1.82,-1.14); s.bezierCurveTo(1.66,-1.40,1.32,-1.26,1.10,-.92); s.bezierCurveTo(.92,-.64,.78,-.50,.50,-.50); s.lineTo(-.50,-.50); s.bezierCurveTo(-.78,-.50,-.92,-.64,-1.10,-.92); s.bezierCurveTo(-1.32,-1.26,-1.66,-1.40,-1.82,-1.14); s.bezierCurveTo(-1.98,-.86,-1.80,-.18,-1.58,.38); s.bezierCurveTo(-1.42,.78,-1.05,.90,-.62,.80); s.closePath();
+const corpo=new T.ExtrudeGeometry(s,{depth:.34,bevelEnabled:true,bevelThickness:.2,bevelSize:.17,bevelSegments:14,curveSegments:40}); corpo.translate(0,0,-.17); ctl.add(add(corpo,rosso,[0,0,0]));
+const Z=.37; const disco=(r,h,m,p)=>add(new T.CylinderGeometry(r,r,h,56),m,p,[Math.PI/2,0,0]);
+for(const [x,y] of [[-.58,-.12],[.58,-.12]]){ ctl.add(disco(.34,.05,nero,[x,y,Z])); ctl.add(disco(.13,.24,nero,[x,y,Z+.1])); const c=add(new T.CylinderGeometry(.25,.22,.1,56),gomma,[x,y,Z+.24],[Math.PI/2,0,0]); ctl.add(c); ctl.add(add(new T.TorusGeometry(.225,.035,16,60),gomma,[x,y,Z+.29])); }
+ctl.add(add(new RoundedBoxGeometry(.5,.17,.13,5,.04),nero,[-1.12,.36,Z+.03])); ctl.add(add(new RoundedBoxGeometry(.17,.5,.13,5,.04),nero,[-1.12,.36,Z+.03]));
+for(const [dx,dy,c] of [[0,.21,'#f4b860'],[.21,0,'#f5ead6'],[0,-.21,'#58b7b0'],[-.21,0,'#f5ead6']]) ctl.add(add(new T.SphereGeometry(.105,40,24).scale(1,1,.62),new T.MeshPhysicalMaterial({color:c,roughness:.25,clearcoat:.8}),[1.12+dx,.36+dy,Z+.02]));
+ctl.add(add(new RoundedBoxGeometry(.19,.075,.06,4,.03),panna,[-.2,.42,Z+.01])); ctl.add(add(new RoundedBoxGeometry(.19,.075,.06,4,.03),panna,[.2,.42,Z+.01]));
+for(const x of [-1.05,1.05]) ctl.add(add(new RoundedBoxGeometry(.78,.2,.34,6,.08),nero,[x,.93,-.02],[0,0,x<0?.1:-.1]));
+ctl.position.set(.06,4.12,.12); ctl.rotation.set(-.16,-.16,-.2); ctl.scale.setScalar(1.04); box.add(ctl);
+const sole=new T.DirectionalLight('#fff1dc',3.1); sole.position.set(-4,9,6.5); sole.castShadow=true; sole.shadow.mapSize.set(4096,4096); Object.assign(sole.shadow.camera,{left:-5,right:5,top:6,bottom:-4}); sole.shadow.radius=5; sole.shadow.bias=-.0004; sole.shadow.normalBias=.02; S.add(sole);
+const retro=new T.DirectionalLight('#8fe0dd',1.5); retro.position.set(6,4,-5); S.add(retro);
+box.rotation.y=-.42; const C=new T.PerspectiveCamera(27,1,.1,60); C.position.set(0,6.1,14.6); C.lookAt(0,2.42,0);
+await document.fonts.load('800 40px Poppins').catch(()=>{}); R.render(S,C); window.pronto=R.domElement.toDataURL('image/png');
+</script>
