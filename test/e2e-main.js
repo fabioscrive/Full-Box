@@ -5,7 +5,7 @@ const page = `<!doctype html><title>finta xCloud</title><style>body{margin:0;bac
 <video id=v autoplay muted></video><button onclick="window.clicks=(window.clicks||0)+1">Gioca</button><iframe id=f src="/frame" style="position:absolute;right:0;bottom:0;width:200px;height:100px"></iframe>
 <script>window.keys=[];addEventListener('keydown',e=>keys.push((e.shiftKey?'Shift+':'')+e.key));window.conn=0;addEventListener('gamepadconnected',()=>conn++);
 const c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');setInterval(()=>{x.fillStyle='hsl('+(Date.now()/20%360)+' 50% 30%)';x.fillRect(0,0,1280,720)},33);
-(async()=>{const a=new RTCPeerConnection,b=new RTCPeerConnection;a.onicecandidate=e=>b.addIceCandidate(e.candidate);b.onicecandidate=e=>a.addIceCandidate(e.candidate);b.ontrack=e=>v.srcObject=e.streams[0];
+(async()=>{const a=new RTCPeerConnection,b=new RTCPeerConnection;window.pcs=[a,b];a.onicecandidate=e=>b.addIceCandidate(e.candidate);b.onicecandidate=e=>a.addIceCandidate(e.candidate);b.ontrack=e=>v.srcObject=e.streams[0];
 const s=c.captureStream(30);a.addTrack(s.getTracks()[0],s);await a.setLocalDescription();await b.setRemoteDescription(a.localDescription);await b.setLocalDescription();await a.setRemoteDescription(b.localDescription)})()</script>`;
 const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(q.url === '/frame' ? '<!doctype html>cornice' : q.url.startsWith('/ap/') ? '<!doctype html><title>Accesso finto</title><body style="font:24px sans-serif;height:3000px"><input id=i style="position:absolute;left:560px;top:380px;width:200px;height:50px">' : page); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,10 +40,12 @@ async function run(v) {
   // modalita' esclusive
   await js(`window.ev=[];for(const t of ['mousemove','mousedown','keydown'])addEventListener(t,e=>ev.push(t+(e.key||'')));0`);
   const real = async () => { await js('ev.length=0'); wc.sendInputEvent({ type: 'mouseMove', x: 50, y: 60 }); wc.sendInputEvent({ type: 'mouseDown', x: 50, y: 60, button: 'left', clickCount: 1 }); wc.sendInputEvent({ type: 'mouseUp', x: 50, y: 60, button: 'left', clickCount: 1 }); wc.sendInputEvent({ type: 'keyDown', keyCode: 'Down' }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'Down' }); await wait(150); return js('ev.join()'); };
-  assert.match(await real(), /mousemove.*mousedown.*keydownArrowDown/); ok('automatici: mouse e tastiera passano');
-  menu0('mode'); await wait(150); assert.equal(await real(), ''); await pad([0]); await wait(50); assert(await js('navigator.getGamepads()[0].buttons[0].pressed')); await pad(); ok('solo controller: mouse e tastiera bloccati, pad attivo');
+  assert.equal(await real(), ''); ok('in partita: mouse e tastiera non passano');
+  await pad([0]); await wait(60); assert(await js('navigator.getGamepads()[0].buttons[0].pressed')); await pad(); await wait(60); ok('in partita: il pad passa');
+  await js('window.pcs.forEach(p=>p.close())'); await wait(1700); assert.match(await real(), /mousemove.*mousedown/); ok('fuori partita, a pad fermo: un mouse vero funziona'); await pad([], [0.8, 0, 0, 0]); await wait(150); assert.equal(await real(), ''); await pad(); ok('fuori partita, mentre si usa lo stick: il mouse simulato non passa');
   await js(`window.g=0;window.gi=setInterval(()=>{if(navigator.getGamepads()[0]?.buttons[16].pressed)g++},16);0`); menu0('guida'); await wait(700); const g = await js('clearInterval(gi);g'); assert(g > 4 && g < 20, 'guida ' + g); assert(!(await js('navigator.getGamepads()[0].buttons[16].pressed'))); ok('il tasto Xbox arriva alla pagina e poi si rilascia');
-  await pad([8, 9]); await wait(750); await pad(); await wait(400); assert(v.cursor); assert.equal(await js('navigator.getGamepads().filter(Boolean).length'), 0); assert.match(await real(), /mousedown/); ok('Visualizza+Menu: solo mouse, il pad sparisce per xCloud');
+  await pad([8, 9]); await wait(900); await pad(); await wait(200); assert(!v.cursor && !v.menuOpen); ok('Visualizza+Menu non cambia piu nulla');
+  menu0('mouse'); await wait(300); assert(v.cursor); assert.equal(await js('navigator.getGamepads().filter(Boolean).length'), 0); assert.match(await real(), /mousedown/); await js('window.clicks=0;0'); ok('controller come mouse: Si');
   await js('ev.length=0'); await tap(1); assert.match(await js('ev.join()'), /keydownEscape/); ok('in xCloud B vale Esc');
   const { x, y } = { x: 660, y: 410 }; const size = await js('[innerWidth,innerHeight]'); console.log('viewport', size);
   await pad([], [0.5, 0, 0, 0]); await wait(60); await pad(); await wait(100); const over = await js(`(()=>{const b=document.querySelector('button');b.style.left='0';b.style.top='0';b.style.width='100vw';b.style.height='100vh';return 1})()`);
@@ -53,7 +55,7 @@ async function run(v) {
   const { ipcMain } = require('electron'); const fakeMenu = (id) => ipcMain.emit('pl:act', { sender: v.menu.webContents }, id);
   fakeMenu('stats'); await wait(2600); await shot('stats'); fakeMenu('stats');
   fakeMenu('zoom'); await wait(200); assert.equal(wc.getZoomFactor(), 1.25); ok('zoom'); for (let i = 0; i < 3; i++) fakeMenu('zoom');
-  fakeMenu('mode'); await wait(100);
+  fakeMenu('mouse'); await wait(100);
   await wc.loadURL(app.fullBoxUrl + 'ap/signin'); await wait(500); assert(v.cursor); ok('pagina di accesso: cursore automatico');
   await wc.loadURL(app.fullBoxUrl); await wait(500); assert(!v.cursor); ok('di nuovo in xCloud: cursore spento');
   const u = app.fullBoxUrl; app.fullBoxUrl = 'http://127.0.0.1:1/'; await wc.loadURL(app.fullBoxUrl).catch(() => {}); await wait(800); assert(v.error); await shot('errore');

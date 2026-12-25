@@ -1,4 +1,4 @@
-FULL-BOX! 0.1.1 di Fabio Bisesti - client non ufficiale per Xbox Cloud Gaming
+FULL-BOX! 0.1.2 di Fabio Bisesti - client non ufficiale per Xbox Cloud Gaming
 
 INSTALLAZIONE (in modalità Desktop)
 1. Estrai questo archivio.
@@ -6,17 +6,16 @@ INSTALLAZIONE (in modalità Desktop)
 3. Se non compare in Steam: Giochi > Aggiungi un gioco non di Steam > Sfoglia,
    e scegli il file Applications/Full-Box/full-box nella tua cartella Home.
 4. In Steam, nelle impostazioni controller di Full-Box!, scegli il modello
-   "Gamepad" (o "Gamepad con trackpad come mouse").
+   "Gamepad", non quelli con il mouse.
 5. Torna in Modalità Gioco e avvialo.
 
 COMANDI
 L3 + R3 tenuti mezzo secondo (o F10)   apre il menu di Full-Box!
-Visualizza + Menu tenuti mezzo secondo  passa da "Solo controller" a "Solo mouse"
 Con il cursore attivo: stick sinistro muove, A clicca, B torna indietro,
 stick destro scorre, Y apre la tastiera di Steam (oppure STEAM + X)
 
 SE QUALCOSA NON VA
-xCloud confonde pad e mouse   dal menu, Comandi: "Solo controller"
+Il pad muove un puntatore     dal menu, "Usa il controller come mouse": No
 Pad muto             premi un tasto; poi dal menu "Prova pad" e "Filtro pad doppi"
 A e B invertiti      "Scambia A/B e X/Y"
 Video a scatti       dal menu cambia "Video", poi chiudi e riapri l'app

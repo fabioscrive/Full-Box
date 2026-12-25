@@ -142,14 +142,23 @@ function padShim(opts) {
   }
   setInterval(sync, 250);
 
-  // Solo controller: mouse e tastiera (anche quelli simulati da Steam) non arrivano alla pagina,
-  // cosi' xCloud non passa ai comandi da mouse. Restano il tocco sullo schermo e Maiusc+Tab.
+  // Steam puo' mandare insieme pad e mouse, e il sito passa ai comandi da mouse. Durante una partita, e
+  // mentre si usa il pad, mouse e tastiera non arrivano alla pagina. Un mouse vero, a pad fermo, funziona.
   let touched = -1e9;
+  let padUsed = -1e9;
+  const padBusy = () => {
+    const t = performance.now();
+    if (Array.from(native() || []).some((p) => p && (active(p) || (p.mapping === 'standard' && p.axes.slice(0, 4).some((x) => Math.abs(x) > 0.25))))) padUsed = t;
+    return t - padUsed < 1500;
+  };
+  const playing = () => { for (const pc of peers) if (pc.connectionState === 'connected') return true; return false; };
+  setInterval(() => { if (state.padOnly) padBusy(); }, 100);
   const swallow = (e) => {
     if (e.pointerType === 'touch') touched = performance.now();
     if (!state.padOnly || !e.isTrusted) return;
     if (e.pointerType === 'touch' || performance.now() - touched < 1000) return;
     if (e.type.startsWith('key') && (e.key === 'Shift' || (e.key === 'Tab' && e.shiftKey))) return;
+    if (!playing() && !padBusy()) return;
     e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
   };
   for (const t of ['mousemove', 'mousedown', 'mouseup', 'mouseover', 'mouseout', 'mouseenter', 'mouseleave', 'click', 'dblclick', 'auxclick', 'contextmenu', 'wheel',

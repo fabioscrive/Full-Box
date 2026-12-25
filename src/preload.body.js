@@ -27,16 +27,11 @@ if (init) {
   document.addEventListener('fullscreenchange', () => { for (const el of [cursor, bar, diag]) { try { el && el.hidePopover(); } catch {} } }, true);
 
   const noPointer = new CSSStyleSheet();
-  noPointer.replaceSync('*{cursor:none!important}'); noPointer.disabled = !init.padOnly;
+  noPointer.replaceSync('*{cursor:none!important}'); noPointer.disabled = true;
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, noPointer];
-  let note = null, noteTimer = 0;
-  function toast(text) {
-    if (note) note.remove();
-    note = floating({ left: '50%', top: '24px', transform: 'translateX(-50%)', padding: '12px 22px', borderRadius: '8px',
-      background: 'rgba(8,26,30,.94)', color: '#f4b860', font: '600 20px sans-serif' });
-    note.textContent = text; show(note);
-    clearTimeout(noteTimer); noteTimer = setTimeout(() => note.remove(), 1800);
-  }
+  let padAt = -1e9;
+  // la freccia sparisce mentre si usa il pad, e torna se si muove un mouse vero
+  addEventListener('mousemove', (e) => { if (e.isTrusted && performance.now() - padAt > 1500) noPointer.disabled = true; }, true);
 
   function drawCursor(on) {
     if (!on) { if (cursor) cursor.remove(); return; }
@@ -57,8 +52,7 @@ if (init) {
     lib.state.swap = ui.swap; lib.state.allPads = ui.allPads;
     if (s.tap) toPage({ tap: s.tap });
     toPage({ blocked: ui.blocked, swap: ui.swap, allPads: ui.allPads, hidden: ui.hidden, padOnly: ui.padOnly, stats: ui.stats && top });
-    noPointer.disabled = !ui.padOnly;
-    if (s.toast && top) toast(s.toast);
+    if (!ui.padOnly) noPointer.disabled = true;
     if (!ui.stats && bar) bar.remove();
     if (top && !ui.cursor) drawCursor(false);
   });
@@ -71,7 +65,7 @@ if (init) {
     requestAnimationFrame(paint);
     if (init.stats) toPage({ stats: true });
     const prev = {};
-    let comboSince = 0, comboDone = false, modeSince = 0, modeDone = false, repeatAt = 0, lastT = performance.now();
+    let comboSince = 0, comboDone = false, repeatAt = 0, lastT = performance.now();
     // Avviso se il pad manca, e pagina di prova: che cosa vede il sistema e che cosa arriva all'app.
     const born = performance.now();
     setInterval(async () => {
@@ -92,6 +86,7 @@ if (init) {
     setInterval(() => {
       const t = performance.now(), dt = Math.min(50, t - lastT) / 1000; lastT = t;
       const pads = lib.read();
+      if (pads.some((p) => p.b.some((x) => x > 0.2) || p.a.some((x) => Math.abs(x) > 0.25))) { padAt = t; if (ui.padOnly) noPointer.disabled = false; }
       const down = (i) => pads.some((p) => p.b[i] > 0.5);
       const axis = (i) => pads.reduce((m, p) => Math.abs(p.a[i]) > Math.abs(m) ? p.a[i] : m, 0);
       const edge = (n, v) => { const was = prev[n]; prev[n] = v; return v && !was; };
@@ -105,12 +100,6 @@ if (init) {
         if (!comboDone && t - comboSince > (stick ? 500 : 1000)) { comboDone = true; send('menu'); }
         if (t - comboSince > 3000) { comboSince = t; send('quit'); }   // uscita d'emergenza
       } else { comboSince = 0; comboDone = false; }
-
-      // Visualizza + Menu tenuti: passa da controller a mouse e viceversa
-      if (down(8) && down(9)) {
-        if (!modeSince) modeSince = t;
-        if (!modeDone && t - modeSince > 500) { modeDone = true; send('mode'); }
-      } else { modeSince = 0; modeDone = false; }
 
       const ok = edge('a', down(0)), okUp = release('a', down(0)), back = edge('b', down(1)), y = edge('y', down(3)), x = edge('x', down(2)), xUp = release('x', down(2));
       const lx = axis(0), ly = axis(1), ry = axis(3);

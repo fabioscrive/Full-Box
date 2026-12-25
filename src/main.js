@@ -12,11 +12,10 @@ const REGIONS = {
 const MAJOR = process.versions.chrome.split('.')[0];
 const ZOOMS = [0.8, 1, 1.25, 1.5];
 const ARM = process.arch === 'arm64';
-const DEFAULTS = { region: 'it', zoom: 1, swap: false, allPads: false, stats: false, padTest: false, mode: 'auto', 
+const DEFAULTS = { region: 'it', zoom: 1, swap: false, allPads: false, stats: false, padTest: false, mouse: false, 
   // Su ARM la grafica usa l'hardware e il video lo decodifica il processore: e' la combinazione provata su Armada OS.
   video: ARM ? 'software' : 'auto' };
 // dal piu' spinto al piu' prudente: se la grafica va in crash si scende di un gradino
-const MODES = { auto: 'Automatici', pad: 'Solo controller', mouse: 'Solo mouse' };
 const VIDEO = { forza: 'Hardware forzato', auto: 'Automatico', software: 'Scheda grafica', minima: 'Senza scheda grafica' };
 if (ARM) delete VIDEO.forza;   // su Armada OS impedisce l'avvio, e non porta vantaggi
 const file = () => path.join(app.getPath('userData'), 'impostazioni.json');
@@ -25,7 +24,7 @@ let cfg = { ...DEFAULTS };
 try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(file(), 'utf8')) }; } catch {}
 if (!REGIONS[cfg.region]) cfg.region = DEFAULTS.region;
 if (!ZOOMS.includes(cfg.zoom)) cfg.zoom = 1;
-if (!MODES[cfg.mode]) cfg.mode = DEFAULTS.mode;
+cfg.mouse = cfg.mouse === true;
 if (!VIDEO[cfg.video]) cfg.video = DEFAULTS.video;
 // Una nuova versione tiene la modalita' video scelta, ma riprova la scheda grafica se era spenta.
 const VERSION = app.getVersion();
@@ -91,24 +90,24 @@ if (cfg.video === 'minima') { app.disableHardwareAcceleration(); app.commandLine
 const XBOX = /(^|\.)(xbox|xboxlive|live|microsoft|microsoftonline)\.com$/;
 const parse = (u) => { try { return new URL(u); } catch { return null; } };
 const isXbox = (u) => { const x = parse(u); return !!x && ((x.protocol === 'https:' && XBOX.test(x.hostname)) || (!!app.fullBoxUrl && u.startsWith(new URL(app.fullBoxUrl).origin))); };
-const isPlay = (u) => { const x = parse(u); return !!x && isXbox(u) && (app.fullBoxUrl ? !x.pathname.startsWith('/ap/') : x.hostname === 'www.xbox.com' && /^(\/[a-z]{2}-[a-z]{2})?\/play(\/|$)/i.test(x.pathname)); };
+const testLogin = (x) => x.pathname.startsWith('/ap/');
+// Le pagine del gioco: il sito nuovo (play.xbox.com) e quello vecchio (www.xbox.com/it-IT/play).
+const isPlay = (u) => { const x = parse(u); return !!x && isXbox(u) && (app.fullBoxUrl ? !testLogin(x) : x.hostname === 'play.xbox.com' || (x.hostname === 'www.xbox.com' && /^(\/[a-z]{2}-[a-z]{2})?\/play(\/|$)/i.test(x.pathname))); };
+// Tutto il sito Xbox si usa col pad. Il puntatore serve solo fuori: accesso Microsoft e siti collegati.
+const padSite = (u) => { const x = parse(u); return !!x && isXbox(u) && (app.fullBoxUrl ? !testLogin(x) : x.hostname === 'xbox.com' || x.hostname.endsWith('.xbox.com')); };
 
 const ERROR = path.join(__dirname, 'error.html');
 const browser = require('./browser');
 const views = new Map(); // webContents.id della pagina -> stato della finestra
 const stateOf = (v) => ({ arm: ARM || !!app.fullBoxArm, swap: cfg.swap, allPads: cfg.allPads, stats: cfg.stats, padTest: cfg.padTest, menu: v.menuOpen, cursor: v.cursor,
-  errorPage: v.error, hidden: cfg.mode === 'mouse' && !!v.wasPlay, padOnly: cfg.mode === 'pad' && !v.cursor && !v.menuOpen && !v.error, blocked: v.menuOpen || v.cursor || !!v.browser });
+  errorPage: v.error, hidden: cfg.mouse && !!v.wasPlay, padOnly: !cfg.mouse && !v.cursor && !v.menuOpen && !v.error, blocked: v.menuOpen || v.cursor || !!v.browser });
 function push(v) {
   if (v.win.isDestroyed()) return;
   for (const f of v.wc.mainFrame.framesInSubtree) { try { f.send('pl:state', stateOf(v)); } catch {} }
 }
 
-// Le pagine di accesso si usano sempre col cursore; dentro xCloud decide la modalita' scelta.
-function applyMode(v) { v.cursor = !v.error && (cfg.mode === 'mouse' || !v.wasPlay); }
-function setMode(mode) {
-  cfg.mode = mode; save();
-  for (const v of views.values()) { applyMode(v); push(v); }
-}
+// Il controller fa da mouse solo se lo si sceglie nel menu, e nelle pagine di accesso, dove il pad non basta.
+function applyMode(v) { v.cursor = !v.error && (cfg.mouse || !v.wasPlay); }
 
 function menuItems(v) {
   const yes = (b) => b ? 'Sì' : 'No';
@@ -116,7 +115,7 @@ function menuItems(v) {
     { id: 'close', label: 'Riprendi' },
     { id: 'guida', label: 'Tasto Xbox (menu in partita)' },
     { id: 'browser', label: 'Browser e preferiti' },
-    { id: 'mode', label: 'Comandi', value: MODES[cfg.mode] },
+    { id: 'mouse', label: 'Usa il controller come mouse', value: yes(cfg.mouse) },
     { id: 'keyboard', label: 'Tastiera di Steam' },
     { id: 'home', label: 'Torna alla home di xCloud' },
     { id: 'reload', label: 'Ricarica la pagina' },
@@ -160,7 +159,7 @@ function act(v, id) {
   let keep = false;
   switch (id) {
     case 'guida': setMenu(v, false); push(v); setTimeout(() => { for (const f of wc.mainFrame.framesInSubtree) { try { f.send('pl:state', { ...stateOf(v), tap: 16 }); } catch {} } }, 200); return;
-    case 'mode': setMode(next(Object.keys(MODES), cfg.mode)); keep = true; break;
+    case 'mouse': cfg.mouse = !cfg.mouse; for (const w of views.values()) { applyMode(w); push(w); } keep = true; break;
     case 'keyboard': setMenu(v, false); setTimeout(steamKeyboard, 150); break;
     case 'browser': openBrowser(v); return;
     case 'home': wc.loadURL(home()).catch(() => {}); break;
@@ -236,8 +235,7 @@ function wire(win, child) {
   wc.on('did-navigate', (_e, url) => {
     v.error = url.startsWith('file:');
     // Dentro xCloud comanda il pad; login e collegamento account sono pagine da mouse.
-    const luna = isPlay(url);
-    v.wasPlay = luna;
+    v.wasPlay = padSite(url);
     applyMode(v);
     push(v);
   });
@@ -295,11 +293,6 @@ ipcMain.on('pl:pad', (e, m) => {
     case 'menu': setMenu(v, !v.menuOpen); break;
     case 'up': case 'down': case 'ok': nav(m.type); break;
     case 'back': if (v.menuOpen) act(v, 'close'); break;
-    case 'mode': {
-      if (v.menuOpen) break;
-      setMode(cfg.mode === 'mouse' ? 'pad' : 'mouse');
-      v.wc.send('pl:state', { ...stateOf(v), toast: MODES[cfg.mode] }); break;
-    }
     case 'browser': if (v.error) openBrowser(v); return;
     case 'retry': if (v.error) v.wc.loadURL(home()).catch(() => {}); break;
   }
