@@ -1,0 +1,5 @@
+const { app, BrowserWindow, protocol } = require('electron'); const http=require('http'),fs=require('fs'),path=require('path');
+const T={'.js':'text/javascript','.html':'text/html'}; const s=http.createServer((q,r)=>{const f=path.join(__dirname,path.normalize(q.url.split('?')[0])); fs.readFile(f,(e,d)=>{ if(e){r.statusCode=404;return r.end();} r.setHeader('content-type',T[path.extname(f)]||'application/octet-stream'); r.end(d);});});
+app.commandLine.appendSwitch('enable-unsafe-swiftshader'); app.commandLine.appendSwitch('use-angle','swiftshader');
+s.listen(0,'127.0.0.1',()=>app.whenReady().then(async()=>{ const w=new BrowserWindow({show:false,width:1400,height:1400}); w.webContents.on('console-message',(e)=>{ if(/error|Uncaught/i.test(e.message)) console.log('JS',e.message); }); await w.loadURL(`http://127.0.0.1:${s.address().port}/scene.html`);
+ for(let i=0;i<160;i++){ const u=await w.webContents.executeJavaScript('window.ready||""'); if(u){ fs.writeFileSync('box.png',Buffer.from(u.split(',')[1],'base64')); console.log('rendered'); return app.exit(0);} await new Promise(r=>setTimeout(r,500)); } console.log('timed out'); app.exit(1); }));

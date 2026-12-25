@@ -1,105 +1,103 @@
-<p align="center"><img src="docs/avvio.png" width="640" alt="Schermata di avvio: una scatola di cartone da cui spunta un controller a molla"></p>
+<p align="center"><img src="docs/splash.png" width="640" alt="Splash screen: a cardboard box with a controller springing out of it"></p>
 
 # Full-Box!
 
-Client **non ufficiale** e gratuito per usare Xbox Cloud Gaming su SteamOS e Armada OS, con il pad e senza aprire un browser. Di Fabio Bisesti. Nasce da [Full-Luna!](https://github.com/fabioscrive/Full-Luna).
+**Unofficial**, free client to use Xbox Cloud Gaming on SteamOS and Armada OS, with a gamepad and without opening a browser. By Fabio Bisesti. Based on [Full-Luna!](https://github.com/fabioscrive/Full-Luna).
 
-> Progetto indipendente: non è affiliato a Microsoft, né approvato o sponsorizzato da Microsoft. Xbox e Game Pass sono marchi del gruppo Microsoft. L'app non contiene giochi e non sblocca nulla: serve un account che possa usare il servizio, e valgono i suoi termini d'uso.
+> Independent project: not affiliated with, endorsed or sponsored by Microsoft. Xbox and Game Pass are trademarks of the Microsoft group of companies. The app contains no games and unlocks nothing: you need an account that can use the service, and its terms of use apply.
 
-> ## ⚠️ Armada OS (Retroid Pocket): una sola app per accensione
+> ## ⚠️ Armada OS (Retroid Pocket): one app per boot
 >
-> Su Retroid Pocket Mini con Armada OS, in modalità Gioco, la **prima** app aperta dopo l'accensione funziona e si chiude bene. Se poi ne apri una **seconda** (anche la stessa, o [Full-Luna!](https://github.com/fabioscrive/Full-Luna)), il caricamento può essere lentissimo e **alla chiusura la console può bloccarsi**.
+> On a Retroid Pocket Mini with Armada OS, in Gaming Mode, the **first** app you open after turning the console on works and closes normally. If you then open a **second** one (even the same app, or [Full-Luna!](https://github.com/fabioscrive/Full-Luna)), it may load very slowly and **the console may freeze when it closes**.
 >
-> - **Prima di aprire un'altra app, o di riaprire questa, riavvia la console.**
-> - Se si è già bloccata, tieni premuto il tasto di accensione per 10-15 secondi, poi riaccendi.
+> - **Reboot the console before opening another app, or before opening this one again.**
+> - If it is already frozen, hold the power button for 10-15 seconds, then turn it back on.
 >
-> La causa non è ancora chiara: può dipendere dalle app o da Armada OS. Su Steam Deck il problema non è stato segnalato.
->
-> *English: on Armada OS, open only one app per boot. Launching a second one (or the same one again) may load very slowly and freeze the console on exit. Reboot before opening another app.*
+> The cause is not known yet: it may be the apps or Armada OS. The problem has not been reported on Steam Deck.
 
-## Stato
+## Status
 
-| Dispositivo | Pacchetto | Stato |
+| Device | Package | Status |
 | --- | --- | --- |
-| Steam Deck (SteamOS) | `SteamDeck-x86_64` | **Funziona**: provata con la 0.1.2 |
-| Steam Machine (SteamOS) | `SteamDeck-x86_64` | Da provare |
-| Retroid Pocket Mini (Armada OS) | `Retroid-ARM64` | **Funziona con un limite**: provata con la 0.1.2. Apri **una sola app per accensione** (vedi l'avviso sopra) |
+| Steam Deck (SteamOS) | `SteamDeck-x86_64` | **Works**: tested with 0.1.2 |
+| Steam Machine (SteamOS) | `SteamDeck-x86_64` | To be tested |
+| Retroid Pocket Mini (Armada OS) | `Retroid-ARM64` | **Works with a limitation**: tested with 0.1.2. Open **only one app per boot** (see the warning above) |
 
-**L3 e R3 su Armada OS:** la pressione degli analogici potrebbe non avere effetto in partita. Una correzione è inclusa, ma è ancora da confermare. Sulla Steam Deck il problema non c'è.
+Version 0.2.0 translates the app into English.
 
-## Cosa fa
+**L3 and R3 on Armada OS:** pressing the sticks may have no effect in game. A fix is included, but it still needs confirmation. Steam Deck does not have this problem.
 
-- Si avvia dalla libreria di Steam, a schermo intero.
-- Passa a xCloud un solo pad, anche quando Steam Input ne mostra due, e in partita blocca i movimenti del mouse.
-- Ha il **tasto Xbox** nel menu, perché quello vero lo usa Steam.
-- Ha un piccolo browser con preferiti e tastiera da pad, utile per il Wi-Fi degli hotel.
+## Features
 
-<img src="docs/menu.png" width="640" alt="Menu di Full-Box!">
+- Launches from the Steam library, in full screen.
+- Passes a single gamepad to xCloud, even when Steam Input shows two, and blocks mouse movements during a game.
+- Has the **Xbox button** in its menu, because Steam uses the real one.
+- Has a small browser with favorites and a gamepad keyboard, handy for hotel Wi-Fi.
 
-## Cosa serve
+<img src="docs/menu.png" width="640" alt="Full-Box! menu">
 
-Un account Microsoft che possa usare Xbox Cloud Gaming, di solito con un abbonamento Game Pass.
+## Requirements
 
-## Installazione
+A Microsoft account that can use Xbox Cloud Gaming, usually with a Game Pass subscription.
 
-Si fa una volta sola, in **modalità Desktop**.
+## Installation
 
-1. Dalla pagina [Releases](https://github.com/fabioscrive/Full-Box/releases/latest) scarica il file per il tuo dispositivo.
-2. Apri **Konsole**, incolla il comando e premi Invio.
+You only do this once, in **Desktop Mode**.
 
-   Steam Deck, Steam Machine o PC:
+1. From the [Releases](https://github.com/fabioscrive/Full-Box/releases/latest) page, download the file for your device.
+2. Open **Konsole**, paste the command and press Enter.
 
-   ```bash
-   cd "$(xdg-user-dir DOWNLOAD)" && tar -xzf Full-Box-0.1.2-SteamDeck-x86_64.tar.gz && bash Full-Box/installa.sh
-   ```
-
-   Retroid Pocket con Armada OS:
+   Steam Deck, Steam Machine or PC:
 
    ```bash
-   cd "$(xdg-user-dir DOWNLOAD)" && tar -xzf Full-Box-0.1.2-Retroid-ARM64.tar.gz && bash Full-Box/installa.sh
+   cd "$(xdg-user-dir DOWNLOAD)" && tar -xzf Full-Box-0.2.0-SteamDeck-x86_64.tar.gz && bash Full-Box/install.sh
    ```
 
-3. In Steam: **Giochi > Aggiungi un gioco non di Steam > Sfoglia**, scegli **Tutti i file** e seleziona `Applications/Full-Box/full-box` nella tua cartella Home (non `full-box-bin`).
-4. In modalità Gioco scegli il modello controller **Gamepad** e avvia l'app.
+   Retroid Pocket with Armada OS:
 
-Per il primo accesso è più comodo collegare mouse e tastiera. Per aggiornare ripeti i passi 1 e 2.
+   ```bash
+   cd "$(xdg-user-dir DOWNLOAD)" && tar -xzf Full-Box-0.2.0-Retroid-ARM64.tar.gz && bash Full-Box/install.sh
+   ```
 
-**Disinstallare:** `rm -rf ~/Applications/Full-Box ~/.local/share/applications/full-box.desktop`. Per cancellare anche l'accesso a Microsoft: `rm -rf ~/.config/Full-Box`.
+3. In Steam: **Games > Add a Non-Steam Game > Browse**, choose **All files** and select `Applications/Full-Box/full-box` in your home folder (not `full-box-bin`).
+4. In Gaming Mode, choose the **Gamepad** controller layout and launch the app.
 
-## Comandi
+For the first sign-in, a mouse and keyboard make things easier. The country is taken from the system language on first launch; to change it: L3 + R3 > **Country**. To update, repeat steps 1 and 2.
 
-| Tasto | Azione |
+**Uninstall:** `rm -rf ~/Applications/Full-Box ~/.local/share/applications/full-box.desktop`. To also delete your Microsoft sign-in: `rm -rf ~/.config/Full-Box`.
+
+## Controls
+
+| Button | Action |
 | --- | --- |
-| L3 + R3 tenuti mezzo secondo, o F10 | Menu di Full-Box! |
-| L3 + R3 > Tasto Xbox | Menu di xCloud in partita |
-| L3 + R3 tenuti tre secondi | Esce subito |
-| Nella pagina di accesso: stick sinistro, A, Y | Muove il puntatore, clicca, tastiera di Steam |
+| L3 + R3 held for half a second, or F10 | Full-Box! menu |
+| L3 + R3 > Xbox button | xCloud in-game menu |
+| L3 + R3 held for three seconds | Quits immediately |
+| On the sign-in page: left stick, A, Y | Moves the pointer, clicks, Steam keyboard |
 
-## Se qualcosa non va
+## Troubleshooting
 
-| Problema | Soluzione |
+| Problem | Solution |
 | --- | --- |
-| Lo stick muove un puntatore | Menu > **Usa il controller come mouse: No**, e modello **Gamepad** in Steam |
-| Il pad non risponde | Menu > **Prova pad** mostra che cosa arriva all'app |
-| Armada OS: caricamento lentissimo o blocco alla chiusura | Riavvia e apri una sola app per accensione |
-| Non si collega o si chiude | Apri una [segnalazione](https://github.com/fabioscrive/Full-Box/issues) con il contenuto di `~/.config/Full-Box/avvio.txt` |
+| The stick moves a pointer | Menu > **Use controller as mouse: No**, and the **Gamepad** layout in Steam |
+| The gamepad does not respond | Menu > **Gamepad test** shows what reaches the app |
+| Armada OS: very slow loading or freeze on closing | Reboot and open only one app per boot |
+| It does not connect, or it closes | Open an [issue](https://github.com/fabioscrive/Full-Box/issues) with the contents of `~/.config/Full-Box/startup.txt` |
 
 ## Privacy
 
-L'accesso avviene sulle pagine di Microsoft. L'app non raccoglie e non invia dati all'autore. La sessione resta sul dispositivo.
+You sign in on Microsoft's own pages. The app does not collect data or send any to the author. The session stays on the device.
 
-*English: unofficial, free client to use Xbox Cloud Gaming on SteamOS with a gamepad. Interface in Italian. Install with the commands above, then add `Applications/Full-Box/full-box` as a Non-Steam Game.*
+## Building
 
-## Compilare
-
-Servono Linux e Node.js 22 o successivo.
+You need Linux and Node.js 22 or later.
 
 ```bash
 npm install
 bash build.sh
-npm test      # richiede xvfb
+npm test      # requires xvfb
 ```
 
-## Licenza
+## License
 
-Codice sotto licenza [MIT](LICENSE). Componenti di terzi: [LICENZE-TERZI.md](LICENZE-TERZI.md).
+Code under the [MIT](LICENSE) license. Third-party components: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
