@@ -12,7 +12,7 @@ Client **non ufficiale** e gratuito per usare Xbox Cloud Gaming su SteamOS e Arm
 | --- | --- | --- |
 | Steam Deck (SteamOS) | `SteamDeck-x86_64` | **Funziona**: provata con la 0.1.2 |
 | Steam Machine (SteamOS) | `SteamDeck-x86_64` | Da provare |
-| Retroid Pocket Mini (Armada OS) | `Retroid-ARM64` | **In prova**: la 0.1.0 poteva credersi offline e non chiudersi. La 0.1.2 è da confermare |
+| Retroid Pocket Mini (Armada OS) | `Retroid-ARM64` | **Funziona**: provata con la 0.1.2 |
 
 ## Cosa fa
 
