@@ -6,13 +6,26 @@ Client **non ufficiale** e gratuito per usare Xbox Cloud Gaming su SteamOS e Arm
 
 > Progetto indipendente: non è affiliato a Microsoft, né approvato o sponsorizzato da Microsoft. Xbox e Game Pass sono marchi del gruppo Microsoft. L'app non contiene giochi e non sblocca nulla: serve un account che possa usare il servizio, e valgono i suoi termini d'uso.
 
+> ## ⚠️ Armada OS (Retroid Pocket): una sola app per accensione
+>
+> Su Retroid Pocket Mini con Armada OS, in modalità Gioco, la **prima** app aperta dopo l'accensione funziona e si chiude bene. Se poi ne apri una **seconda** (anche la stessa, o [Full-Luna!](https://github.com/fabioscrive/Full-Luna)), il caricamento può essere lentissimo e **alla chiusura la console può bloccarsi**.
+>
+> - **Prima di aprire un'altra app, o di riaprire questa, riavvia la console.**
+> - Se si è già bloccata, tieni premuto il tasto di accensione per 10-15 secondi, poi riaccendi.
+>
+> La causa non è ancora chiara: può dipendere dalle app o da Armada OS. Su Steam Deck il problema non è stato segnalato.
+>
+> *English: on Armada OS, open only one app per boot. Launching a second one (or the same one again) may load very slowly and freeze the console on exit. Reboot before opening another app.*
+
 ## Stato
 
 | Dispositivo | Pacchetto | Stato |
 | --- | --- | --- |
 | Steam Deck (SteamOS) | `SteamDeck-x86_64` | **Funziona**: provata con la 0.1.2 |
 | Steam Machine (SteamOS) | `SteamDeck-x86_64` | Da provare |
-| Retroid Pocket Mini (Armada OS) | `Retroid-ARM64` | **Funziona**: provata con la 0.1.2 |
+| Retroid Pocket Mini (Armada OS) | `Retroid-ARM64` | **Funziona con un limite**: provata con la 0.1.2. Apri **una sola app per accensione** (vedi l'avviso sopra) |
+
+**L3 e R3 su Armada OS:** la pressione degli analogici potrebbe non avere effetto in partita. Una correzione è inclusa, ma è ancora da confermare. Sulla Steam Deck il problema non c'è.
 
 ## Cosa fa
 
@@ -68,6 +81,7 @@ Per il primo accesso è più comodo collegare mouse e tastiera. Per aggiornare r
 | --- | --- |
 | Lo stick muove un puntatore | Menu > **Usa il controller come mouse: No**, e modello **Gamepad** in Steam |
 | Il pad non risponde | Menu > **Prova pad** mostra che cosa arriva all'app |
+| Armada OS: caricamento lentissimo o blocco alla chiusura | Riavvia e apri una sola app per accensione |
 | Non si collega o si chiude | Apri una [segnalazione](https://github.com/fabioscrive/Full-Box/issues) con il contenuto di `~/.config/Full-Box/avvio.txt` |
 
 ## Privacy
